@@ -49,7 +49,8 @@ Run in this order. Steps 1–2 touch nothing remote, so a stop there leaves noth
 Everything that can need an answer is resolved here, so all questions come in one batch before anything is written.
 
 - **Reviewers** — `kit_find_bitbucket_reviewers(names, workspace)`, with the workspace from `git remote get-url origin`. One call per workspace. Keep the resolved full names or UUIDs for step 5.
-- **Destination branch** — the base branch: the remote branch with the closest fork point (`git merge-base`). Unclear → ask.
+- **Destination branch** — the branch the source was cut from, not the repo default (a hotfix cut from `master` goes back to `master`). After `git fetch origin`, count for each long-lived remote branch (the default, plus any of `main`, `master`, `develop`, `staging`, `release/*`): ahead = `git rev-list --count origin/<b>..HEAD`, behind = `git rev-list --count HEAD..origin/<b>`. Pick the fewest ahead; tie → fewest behind. Not `git branch --contains` or merge history: back-merges (`master` → `develop`) make every branch look like the parent.
+  - Confirm: `git log --oneline origin/<dest>..HEAD` lists only this branch's own commits. Unrelated commits, or no clear winner → ask, showing the ahead/behind counts.
 - **Slack channel** (if posting) — `slack_search_channels`; use the exact, non-archived name match.
 - **Slack mentions** (if posting) — a plain `@mention` sent through the API notifies no one. Convert each one:
   - Person (`@Hoang Nguyen`) → `slack_search_users` with the name; one match → `<@U…>`.
