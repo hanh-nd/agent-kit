@@ -1,6 +1,6 @@
 {
   "name": "@hanhnd/agent-kit-plugin",
-  "version": "1.0.52",
+  "version": "1.0.53",
   "description": "Super Engineer - Team of AI Agents for software development (Claude Code Plugin)",
   "type": "module",
   "private": true,
