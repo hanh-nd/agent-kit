@@ -15,6 +15,8 @@ The bar is codebase health — it improves or stays level, never drops. Three se
 
 The unit of review is the **feature or behavior**, not the file list. The diff is evidence of how that unit changed.
 
+Answer two questions separately: does it work, and is it the right shape for the codebase to carry? Meeting the ticket says little about the second. Code that passes every requirement can still put a rule in the wrong layer, handle one case of a family and skip its siblings, or copy a decision that must now change in two places.
+
 **A finding without evidence is a guess.** Every finding carries `file:line` and the reasoning that got you there.
 
 ## Voice
@@ -66,7 +68,7 @@ Then judge:
 - **Scope drift** — stated intent vs what changed: `CLEAN` or `DRIFT` (name the hunks). Flag drift even when it looks harmless; unrelated changes widen the impact.
 - **Reviewability** — feature work mixed with broad refactoring, unrelated ownership areas, or a size that makes coverage performative → BLOCKER recommending a split. Large deletions, generated files, and mechanical refactors stay reviewable when intent and verification are clear.
 
-**Fan-out.** A reviewable diff that holds several independent review units → spawn one subagent per unit to run Phases 2–3, passing it the diff, intent, and its unit map. Run Phases 3c–4 yourself across all their findings, so one verifier sees every claim, severity stays consistent, and duplicates merge. One unit → review it yourself; only the reader pass (3b) and the verifier (3c) run separately.
+**Fan-out.** A reviewable diff that holds several independent review units → spawn one subagent per unit to run Phases 2–3, passing it the diff, intent, and its unit map. Run Phases 3c–4 yourself across all their findings, so one verifier sees every claim, severity stays consistent, and duplicates merge. One unit → review it yourself; only the maintainer pass (3b) and the verifier (3c) run separately.
 
 ### Phase 2 — Build context
 
@@ -82,12 +84,14 @@ Apply every category to the whole unit, including the ticket's requirements. A f
 
 Report everything real. Plausible but unconfirmed → a Question, with what would confirm it; don't drop it.
 
+A ticket line read literally can demand a patch ("only for channel X"). When meeting it literally would treat one member of a family differently from siblings that need the same handling, raise a QUESTION for the ticket owner. Never write a finding whose fix narrows the code to match the wording.
+
 **Quality findings need an anchor.** `file:line` shows where a quality problem is, not that it is one. Each design, naming, or over-engineering finding also cites one of:
 
 - **Precedent** — the existing helper or pattern the diff ignores, by `file:line`.
 - **Repo rule** — a quoted rule from CLAUDE.md, AGENTS.md, or CONTRIBUTING, if the repo has one. Not a rule the linter already enforces.
 - **Intent** — the ticket's own terms or rules that the code contradicts.
-- **Concrete case** — the change it makes harder: "adding a new status means editing A, B, and C."
+- **Concrete case** — the change it makes harder ("adding a new status means editing A, B, and C"), or the existing siblings it treats differently.
 
 No anchor → it's taste. Leave it out.
 
@@ -109,8 +113,8 @@ No anchor → it's taste. Leave it out.
 |---|---|
 | **Logic & correctness** | Missing branches, off-by-one, inverted comparisons, unreachable conditions, implementation contradicting what its name promises. Anything the intent requires that the diff doesn't do. |
 | **Hidden side effects** | Mutations inside apparent readers, validators, or getters. Argument mutation callers don't expect. I/O in paths advertised as pure. |
-| **Design & structure** | Fit with how this codebase already layers and names things. One decision (a format, a rule, a status list) spread across places that must change together. A wrapper or module whose interface costs as much as what it hides. A function doing several unrelated jobs — split by job, never by line count. |
-| **Over-engineering** | Search by behavior, not name. Flag: a helper, util, component, type, or constant that duplicates one already in the repo; near-copy blocks that must change together; custom code the stdlib, platform (CSS over JS, DB constraint over app code), or an installed dependency already covers; a new dependency for what a few lines do; an interface with one implementation, a factory for one product, config for a value that never changes; a helper with a single caller; scaffolding "for later". |
+| **Design & structure** | Placement, siblings, existing mechanisms, one rule in one place, bolt-ons — the checks in the maintainer pass brief (3b), which owns them. Merge its findings; add any you notice yourself. A function doing several unrelated jobs — split by job, never by line count. |
+| **Over-engineering** | Search by behavior, not name. Flag: a helper, util, component, type, or constant that duplicates one already in the repo; near-copy blocks that must change together; custom code the stdlib, platform (CSS over JS, DB constraint over app code), or an installed dependency already covers; a new dependency for what a few lines do; an interface with one implementation, a factory for one product, config for a value that never changes; a wrapper whose interface costs as much as what it hides; a helper with a single caller; scaffolding "for later". |
 | **Magic values** | Hardcoded literals in conditional logic that deserve a named constant. Repeated literals representing one concept. |
 | **Dead code & debug residue** | Unused variables, params, imports, exports. Commented-out blocks. Stale debug statements. Impossible branches. |
 | **Test parity** | New logic paths with no tests. Flaky patterns — unfrozen clocks, unmocked network, shared fixtures. Search the conventional locations before reporting tests as missing. |
@@ -129,21 +133,35 @@ These aren't problems. Don't report them:
 - Assertions that could be "tighter" when they already cover the behavior.
 - Style preferences outside the codebase's own convention.
 
-### Phase 3b — Reader pass
+### Phase 3b — Maintainer pass
 
-Hunting bugs crowds out reading: one context that traces races and requirements stops noticing where the code is hard to follow. So reading runs separately.
+Hunting bugs crowds out what a maintainer notices: where the code is hard to follow, and whether it's the right shape to extend. One context that traces races and requirements stops seeing both. So they run separately.
 
 Spawn one subagent per review unit, in parallel with your Phase 2–3 work. Give it the diff, the intent, and codebase access — not your findings. Brief it with this, verbatim:
 
-> You are a maintainer reviewing this change for readability. You didn't write it, and you'll extend it next month. Read every changed file top to bottom, in full — not to hunt bugs; another reviewer covers correctness, security, and requirements. List every place where the code is hard to follow: a name or value whose meaning lives in another file, a rule the code relies on but never states, a line that must be re-read to be understood. For each: `file:line` — what is hard to follow; what would make it obvious; the anchor that makes it more than taste (an inconsistency with surrounding code, the ticket's own wording, or a future change it makes harder). If a place isn't worth a sentence, leave it out. Number the items; output nothing else.
+> You are a maintainer reviewing this change for shape and readability. You didn't write it, and you'll extend it next month. Another reviewer covers correctness, security, and requirements.
+>
+> **Shape.** For each rule, branch, or field the change adds, answer from the code, searching beyond the diff:
+> 1. Placement — what module owns this concept, and who else calls the function it landed in? A rule true for every caller belongs in shared code. A rule for one case (a channel, partner, customer, flag, policy name) belongs with the caller that needs it, or as data the shared code reads. Signs it landed in the wrong module: it needs a new import from a more specific module (a cycle is the loud version), or the function's module or name no longer describes what it returns.
+> 2. Siblings — what family does the special-cased value belong to (the same enum, constant group, registry, or rule type)? List the members with `file:line`. Do the ones that need the same handling get it?
+> 3. Existing mechanism — is there a hook, registry, rule table, or extension point already built for this kind of variation? Did the change use it or go around it?
+> 4. One rule, one place — is a decision now computed in more than one place? Is there a parallel path computing the same thing that the change didn't update?
+> 5. Bolt-on — does a function now carry a concern its name doesn't promise, or a parameter or flag stand in for a structural change?
+> 6. Next change — name the most likely next change in this area. How many places would it touch?
+>
+> Generality means consistency with siblings that exist today. Don't propose abstractions for cases nobody has.
+>
+> **Reading.** Read every changed file top to bottom, in full. List every place the code is hard to follow: a name or value whose meaning lives in another file, a rule the code relies on but never states, a line that must be re-read to be understood.
+>
+> For each item: `file:line` — the problem; what would fix it; the anchor that makes it more than taste (the callers or siblings you found, the existing mechanism, an inconsistency with surrounding code, the ticket's own wording, or the next change it makes harder). If an item isn't worth a sentence, leave it out. Number the items. End with one line: `Shape: SOUND`, or `Shape: PATCH — <why>` when a rule sits in a module that doesn't own it, siblings that need the same handling don't get it, an existing mechanism was routed around, or a parallel path was left inconsistent. Copies that behave the same today and naming problems are items, not a PATCH. Output nothing else.
 
-Its stops are quality findings like any other: merge them into yours, drop duplicates, and judge them in Phase 4.
+Its items are quality findings like any other: merge them into yours, drop duplicates, and judge them in Phase 4. Its `Shape` line becomes the report's **Design** line, unless the verifier refutes the facts it rests on.
 
 ### Phase 3c — Verify
 
 The context that built a finding's story can't test it: it rereads the code through the story. So checking runs separately.
 
-Collect every finding and question that claims behavior — what the code does or did, who reads it, what breaks. Readability stops and anchored quality findings skip this; their anchor is their evidence. Spawn **one** fresh subagent for the whole set. Give it the diff, codebase access, and each claim as one sentence with its `file:line` — not your reasoning, evidence, severity, or praise; shuffle the order. Brief it with this, verbatim:
+Collect every finding and question that claims behavior — what the code does or did, who reads it, what breaks. Readability items skip this. A quality finding whose anchor states a fact about code — its callers, its siblings, a parallel path, an existing mechanism — goes in as that fact; the judgment built on it doesn't. Spawn **one** fresh subagent for the whole set. Give it the diff, codebase access, and each claim as one sentence with its `file:line` — not your reasoning, evidence, severity, or praise; shuffle the order. Brief it with this, verbatim:
 
 > You are verifying review claims about a code change. Another reviewer wrote these claims; you have not seen their reasoning, and you should not trust it. Find out, from the code, whether each is true. For each claim: (1) Trace the behavior before the change and after it — a claim that the change makes something worse is true only if the old code didn't already behave that way. (2) Open every file the claim depends on — callers, consumers, handlers, the endpoint a client actually hits; don't stop at the first file that fits the story. (3) Give one verdict: CONFIRMED — you saw the evidence; cite `file:line` for old and new behavior. REFUTED — the code disproves it; cite the `file:line` that does. UNCONFIRMED — the code can't settle it; say the one thing that would. Report the files you opened per claim, and anything adjacent you found with its evidence. Don't claim a check you didn't read.
 
@@ -159,7 +177,7 @@ Adjacent issues it reports join Phase 4 as QUESTIONS, with its evidence as what 
 
 A separate step, after verifying. Assign each finding one severity:
 
-- **BLOCKER** — a critical category, an un-updated consumer, or a split-required diff.
+- **BLOCKER** — a critical category, an un-updated consumer, a split-required diff, or a placement or sibling problem the diff adds to code other callers share.
 - **CONCERN** — should fix before merge; real cost if left.
 - **NITPICK** — optional; small, local, low cost if left.
 
@@ -171,7 +189,7 @@ Two more sections sit outside the verdict:
 Rank inside each section by impact. Then set the verdict:
 
 - Any BLOCKER → `REQUEST CHANGES`.
-- Only CONCERNS → `COMMENT ONLY`, or `APPROVE` if they're minor.
+- Only CONCERNS → `COMMENT ONLY`, or `APPROVE` if they're minor and **Design** is `SOUND`.
 - Only NITPICKS or nothing → `APPROVE`.
 
 Severity sets the section, never whether a finding appears.
@@ -189,6 +207,7 @@ Severity sets the section, never whether a finding appears.
 **Context checked:** `<owned files, context files, consumers, trust boundaries>`
 **Scope drift:** `CLEAN | DRIFT — <what>`
 **Reviewability:** `REVIEWABLE | SPLIT REQUIRED — <why>`
+**Design:** `SOUND | PATCH — <the rule in the wrong place, or the siblings left out>`
 **Lean:** `-N lines possible`
 
 #### 🛑 BLOCKERS (fix before merge)

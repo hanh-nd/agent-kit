@@ -86,6 +86,7 @@ What that looks like:
 - Four places duplicate the same transform → **one decision**: the helper doesn't exist, or lives in the wrong module.
 - A class takes a dependency it never uses, just to pass it down → **one decision**: it's injected at the wrong layer.
 - Two paths do similar work differently → **one decision**: an API shape forces the split.
+- A branch for one case (a channel, partner, customer) inside a mechanism every caller shares, and its siblings handled elsewhere or not at all → **one decision**: the rule lives in the wrong layer.
 - A parameter threaded through four layers → **one decision**: state lives in the wrong place.
 
 Found one? Propose **reversing that decision** as the primary refactor. The symptom fixes become unnecessary or trivial. List them as *consequences*, not as separate items.

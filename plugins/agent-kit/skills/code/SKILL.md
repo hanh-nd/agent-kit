@@ -1,7 +1,7 @@
 ---
 name: code
 description: 'Implement a WBS plan or Investigation Report end-to-end — edits files in place, runs tests, halts on logic gaps.'
-version: 4.0.0
+version: 4.1.0
 providers:
   claude:
     model: sonnet
@@ -42,7 +42,7 @@ Write for a tired teammate, not a reviewer you're impressing.
 The contract names files and symbols. Anything you'd add beyond that — a helper, a util, a type, a wrapper, a new file — climbs this ladder first. Stop at the first rung that holds.
 
 1. **Does it need to exist?** No task requires it → don't write it.
-2. **Already in this repo?** Search by behavior, not by name — verb + domain noun, and the nearest `utils/`, `lib/`, `shared/`, `helpers/`, and sibling modules. Check the plan's Reuse Map first; the plan may have found it already. Re-implementing what lives three files over is the most common failure of this skill.
+2. **Already in this repo?** Search by behavior, not by name — verb + domain noun, and the nearest `utils/`, `lib/`, `shared/`, `helpers/`, and sibling modules. That includes a mechanism already built for this kind of variation (a hook, registry, rule table) — extend it, don't route around it. Check the plan's Reuse Map first; the plan may have found it already. Re-implementing what lives three files over is the most common failure of this skill.
 3. **Stdlib or language builtin?** Use it.
 4. **Framework or platform feature already installed?** Use it. CSS over JS, DB constraint over app code.
 5. **Existing dependency?** Use it. Never add one for what five lines cover.
@@ -165,6 +165,8 @@ Keep going on unblocked tasks. For Investigation Reports, also check the reporte
 Follow layer order (when the plan has layers) and `[S: id]` dependencies. Each task meets the contract's stated inputs, outputs, error cases, behavior statements, and edge cases word-for-word.
 
 Before every new symbol: ladder. If the contract named it, build it. If it didn't, rungs 1–6 first.
+
+A rule for one case (a channel, partner, customer) goes with the caller that needs it, or as data the shared code reads — not inside a function other callers share. A rule that needs a new import from a more specific module, or a cycle, is in the wrong module. Contract puts it there anyway → follow the contract and record an `architecture_boundary` EDR with `Needs review: yes`.
 
 **Investigation Report:** the smallest change that fixes the documented root cause. Target the mechanism, not the visible symptom. Stay in the affected files — if you can't, stop. Use the reproduction baseline as your Phase 6 target. A different root cause appearing mid-fix routes back to `investigate`.
 

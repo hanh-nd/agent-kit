@@ -1,7 +1,7 @@
 ---
 name: plan
 description: 'Use when a user needs an implementation plan, WBS, architecture review, acceptance criteria coverage, or handoff artifacts before coding'
-version: 6.0.0
+version: 6.1.0
 providers:
   claude:
     effort: medium
@@ -43,7 +43,7 @@ Write for a tired teammate, not a reviewer you're impressing.
 Understand first: read the input and the code it touches, trace the real flow end to end. Then every new file, util, component, or abstraction climbs this ladder. Stop at the first rung that holds; two rungs work → take the higher one.
 
 1. **Does it need to exist?** No AC requires it → skip it, say so in one line.
-2. **Already in this repo?** Search by behavior, not by name — verb + domain noun, and the nearest `utils/`, `lib/`, `shared/`, `helpers/`, and sibling modules. Re-implementing what lives three files over is the most common failure of this skill.
+2. **Already in this repo?** Search by behavior, not by name — verb + domain noun, and the nearest `utils/`, `lib/`, `shared/`, `helpers/`, and sibling modules. That includes a mechanism already built for this kind of variation (a hook, registry, rule table) — extend it, don't route around it. Re-implementing what lives three files over is the most common failure of this skill.
 3. **Stdlib or language builtin?** Use it.
 4. **Framework or platform feature already installed?** Use it. CSS over JS, DB constraint over app code.
 5. **Existing dependency?** Use it. Never add one for what five lines cover.
@@ -53,7 +53,8 @@ Understand first: read the input and the code it touches, trace the real flow en
 The ladder is a reflex, not a research project. It shortens the solution, never the reading.
 
 - **No unrequested abstractions.** No interface with one implementation, no factory for one product, no config for a value that never changes.
-- **Bug fix = root cause.** Find every caller of what you'll touch. One guard in the shared function beats a guard in each caller.
+- **Rules live where they're true.** Find every caller of what you'll touch. A rule true for every caller goes once in the shared function, not in each caller — that's how a bug fix reaches the root cause. A rule for one case (a channel, partner, customer) stays out of shared code: put it with the caller that needs it, or as data the shared code reads. Either way it lives in the module that owns the concept. It's in the wrong module when it needs a new import from a more specific module (a cycle is the loud version), or when the function's module or name no longer describes what it returns.
+- **Treat siblings alike.** Special-casing one value? List the family it belongs to (same enum, constant group, registry). Plan the same handling for the members that need it, or record why not. A ticket naming one member doesn't make the others' gap intended — it's a decision for the ask.
 - **Make the change easy, then make the easy change.** Never restructure and change behavior in the same task.
 - **Prefer what you can undo.** Flags and gradual rollout over big-bang swaps.
 
@@ -122,7 +123,7 @@ Blockers found here join the single ask. A scope blocker whose answer changes wh
 One pass, four lenses. A lens with nothing to report gets one line or nothing.
 
 - **Architecture:** boundaries, data flow, security. Schema changes: migration, rollback, indexes, backfill; flag table-locking migrations. Can old and new code run together during rollout? If not, plan dual-write or a flag. For each new codepath: one realistic production failure and whether the plan covers it.
-- **Code quality:** duplication (flag it hard), over- and under-engineering. Re-run the ladder on every helper this plan introduces.
+- **Code quality:** duplication (flag it hard) — including one decision computed in two places, or a parallel path the plan leaves unchanged. Over- and under-engineering. Re-run the ladder on every helper this plan introduces, and check every new rule against "Rules live where they're true" and "Treat siblings alike". Name the most likely next change in this area: how many places would it touch?
 - **Tests:** turn each AC into a statement that can be proven wrong: `Given [precondition], [subject] MUST [observable outcome]`. Map the failures onto them. A failure with no handling **and** no signal (no log, no error, no user-facing message) is critical — it gets a task.
 - **Performance:** N+1 queries, memory, expensive paths.
 
