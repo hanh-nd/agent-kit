@@ -3,6 +3,7 @@ local_cache/
 
 dist/
 output/
+plugins/agent-kit/.claude/evals/results/
 
 node_modules
 venv

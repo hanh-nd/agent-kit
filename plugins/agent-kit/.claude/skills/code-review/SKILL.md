@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Rigorous semantic code review of features, PRs, commits, or diffs with evidence-backed findings. Catches critical issues (data safety, concurrency, trust boundaries, destructive ops) and informational concerns (design fit, dead code, test parity, magic values, over-engineering). Language- and domain-agnostic. Also loadable as a sub-skill by review orchestrators.
+description: "Reviews features, PRs, commits, or diffs with evidence-backed findings, covering correctness, data safety, concurrency, trust boundaries, design fit, over-engineering, and test parity. Use when a code change needs a review, directly or from a review orchestrator such as review or review-pr."
 user-invocable: false
 effort: high
 ---
@@ -46,7 +46,7 @@ No intent recoverable → prepend to the report:
 
 No codebase access → say in the footer that the consumer check ran diff-only.
 
-Diff is mostly Playwright / Cypress / browser automation / E2E fixtures / visual regression / accessibility automation / E2E CI config → route to `e2e-review` with the same inputs. Mixed → production part here, E2E part there, combine verdicts.
+Diff is mostly Playwright / Cypress / browser automation / E2E fixtures / visual regression / accessibility automation / E2E CI config → route to `e2e-review` with the same inputs. Mixed → production part here, E2E part there, combine the verdicts into a single report.
 
 ---
 

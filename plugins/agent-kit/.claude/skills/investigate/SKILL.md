@@ -1,6 +1,6 @@
 ---
 name: investigate
-description: 'Use when investigating bugs, errors, crashes, failing tests, regressions, flaky behavior, unexpected runtime behavior, or unclear root causes before implementation.'
+description: "Finds and proves the root cause of a problem and saves an Investigation Report, without fixing it. Use when investigating bugs, errors, crashes, failing or flaky tests, regressions, or unexpected runtime behavior."
 effort: high
 ---
 

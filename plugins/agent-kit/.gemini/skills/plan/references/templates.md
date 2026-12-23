@@ -1,5 +1,13 @@
 # Plan Artifact Templates
 
+## Contents
+
+- README.md (all sizes)
+- PLAN.md (S)
+- ARCHITECTURE.md (M+)
+- TASKS.md (M+)
+- TESTS.md (M+, tests on)
+
 Compose targets for Phase 4. Fill every placeholder — a template shipped with `<angle brackets>` intact is unfinished. Drop an optional section rather than filling it with "n/a".
 
 Size decides the set: **S** → `README.md` + `PLAN.md`. **M / L / XL** → `README.md`, `ARCHITECTURE.md`, `TASKS.md`, `TESTS.md` (tests on).

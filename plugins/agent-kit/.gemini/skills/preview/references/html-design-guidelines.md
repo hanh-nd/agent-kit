@@ -1,6 +1,16 @@
 <!-- Adapted from ck:preview v1.1.0 (plugins/agent-kit/skills/ck-preview). Cloned for ak:preview to stay decoupled; keep in sync manually if ck-preview improves. -->
 # HTML Design Guidelines
 
+## Contents
+
+- Anti-Slop: Forbidden Patterns
+- Palette Cohesion Principles
+- 6 Curated Style Presets
+- Typography Rules
+- Quality Checklist
+- Depth Tier System
+- Content-Type Routing
+
 Guidelines for generating distinctive, high-quality HTML pages. Read this before generating any HTML output.
 
 ---

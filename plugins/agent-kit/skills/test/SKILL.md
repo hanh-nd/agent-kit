@@ -1,7 +1,7 @@
 ---
 name: test
-description: 'Add or update tests given an existing implementation plan or WBS.'
-version: 3.0.0
+description: "Adds or updates behavior-focused tests. Use when a plan, Investigation Report, or existing feature needs tests, or when current tests prove implementation details instead of behavior."
+version: 3.0.1
 providers:
   claude:
     effort: medium

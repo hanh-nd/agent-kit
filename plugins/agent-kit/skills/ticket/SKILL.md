@@ -1,7 +1,7 @@
 ---
 name: ticket
 description: 'Fetch a Jira ticket and route to the planning pipeline'
-version: 2.0.0
+version: 2.0.1
 providers:
   claude:
     model: haiku
@@ -51,6 +51,12 @@ Write for a tired teammate, not a reviewer you're impressing.
 ### Description
 
 <ticket raw description>
+
+<each fetched Confluence page under its own ### heading>
+
+### References
+
+<unfetched links — omit when none>
 ```
 
 5. Call `kit_save_handoff(type: "ticket", slug: "<extracted_id>", files: { "README.md": <formatted brief> })`.

@@ -1,6 +1,13 @@
 <!-- Adapted from ck:preview v1.1.0 (plugins/agent-kit/skills/ck-preview). Cloned for ak:preview to stay decoupled; keep in sync manually if ck-preview improves. -->
 # External Libraries (CDN)
 
+## Contents
+
+- Mermaid.js — Diagramming Engine
+- Chart.js — Data Visualizations
+- anime.js — Orchestrated Animations
+- Google Fonts — Typography
+
 Optional CDN libraries for cases where pure CSS/HTML isn't enough. Only include what the diagram actually needs — most diagrams need zero external JS.
 
 ## Mermaid.js — Diagramming Engine

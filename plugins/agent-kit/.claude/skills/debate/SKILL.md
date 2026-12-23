@@ -44,7 +44,7 @@ If the skill's SKILL.md is available, read it: the gap between what it was suppo
 
 Spawn both **in a single response** (two parallel Agent calls) — neither may see the other's round-N output before submitting.
 
-Subagents can't resolve `[[references/...]]` links. Paste the persona section from [[references/01-personas.md]] inline — it is the one home for each debater's process, rules, limits, and output format. Don't restate them in the prompt.
+Subagents can't open this skill's reference files. Paste the persona section from [01-personas.md](references/01-personas.md) inline — it is the one home for each debater's process, rules, limits, and output format. Don't restate them in the prompt.
 
 Prompt shape (same for both; fill bracketed values):
 
@@ -73,7 +73,7 @@ PREVIOUS ROUND SUMMARY FROM JUDGE: [Round 2+ only — paste it; Round 1 → omit
 
 ## Step 3 — The Judge scores round N
 
-After both debaters return, spawn the Judge (it reads both outputs). Paste [[references/02-judge-protocol.md]] inline — it is the one home for the citation audit, classification, convergence rules, round summary, and verdict format.
+After both debaters return, spawn the Judge (it reads both outputs). Paste [02-judge-protocol.md](references/02-judge-protocol.md) inline — it is the one home for the citation audit, classification, convergence rules, round summary, and verdict format.
 
 ```
 [paste 02-judge-protocol.md, verbatim]
@@ -110,7 +110,7 @@ Round N+1: if the harness can continue an agent (e.g. `SendMessage`), continue t
 
 ## Step 5 — Present the verdict
 
-Present the Judge's verdict directly using the format in [[references/02-judge-protocol.md]]. Do not dump the raw transcript unless asked — the verdict is the deliverable. Offer: "Want to see the full debate transcript? Just ask."
+Present the Judge's verdict directly using the format in [02-judge-protocol.md](references/02-judge-protocol.md). Do not dump the raw transcript unless asked — the verdict is the deliverable. Offer: "Want to see the full debate transcript? Just ask."
 
 ## Rules
 

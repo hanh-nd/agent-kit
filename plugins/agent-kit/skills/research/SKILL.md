@@ -1,7 +1,7 @@
 ---
 name: research
-description: Multi-source technical research producing a verified, cited report that hands off to brainstorm.
-version: 3.0.0
+description: "Researches a technical question across official and community sources and saves a cited report. Use when choosing, adopting, or migrating a technology, or when a decision needs verified, version-specific evidence."
+version: 3.0.1
 providers:
   claude:
     effort: high

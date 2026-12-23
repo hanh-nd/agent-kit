@@ -1,6 +1,6 @@
 ---
 name: delegate
-description: 'Delegate a task to an external agent CLI (Gemini, Claude, or Codex) with optional handoff context'
+description: "Delegates a task to an external agent CLI (Gemini, Claude, or Codex), with optional handoff context or session resume. Use when the user asks to hand work to one of those agents."
 ---
 
 # 🤝 Delegate

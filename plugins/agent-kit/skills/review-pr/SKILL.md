@@ -1,10 +1,10 @@
 ---
 name: review-pr
-version: 2.0.0
-description: Fetch a PR, check out locally, run code-review, return a full review.
+version: 2.0.1
+description: "Reviews a Bitbucket pull request with its branch checked out locally and its Jira ticket as intent. Use when the user gives a PR URL or ID and wants it reviewed."
 providers:
   claude:
-    effort: high
+    effort: medium
 ---
 
 # Review PR
@@ -50,17 +50,11 @@ Check out the source branch locally so `code-review` can read the whole codebase
    - Set `checkoutState = CHECKED_OUT`.
 5. If `UNHAPPY`: skip checkout. Never stash, never force. Record the reason (`dirty working tree` or `mismatched repo`).
 
-### Phase 3 — Route it
+### Phase 3 — Run the review
 
-Inspect the diff from Phase 1 to determine the review path:
+Load `code-review`. It routes E2E diffs to `e2e-review` itself. Pass it:
 
-- **E2E-only:** The diff primarily changes Playwright, Cypress, browser automation, E2E fixtures, visual regression, accessibility automation, or E2E CI configuration — load `e2e-review`.
-- **Mixed:** The diff contains both production code and E2E changes — load `code-review` for the production-code portion and `e2e-review` for the E2E portion, then combine the verdicts into a single report.
-- **Production-only:** All other diffs — load `code-review`.
-
-Pass to the chosen skill(s):
-
-- **Diff** — from Phase 1 (full diff for single-skill path; split by file type for the mixed path).
+- **Diff** — from Phase 1.
 - **Intent** — PR description and Jira ticket body (when available). If neither exists, pass what you have and let the child skill handle the missing-intent case.
 - **Codebase access** — full if `checkoutState = CHECKED_OUT`, degraded if `UNHAPPY`. Tell the child which one, so its consumer check can adjust.
 

@@ -1,6 +1,6 @@
 ---
 name: make-skill
-description: Use when creating new skills, editing existing skills, or verifying skills work before deployment
+description: "Guides writing, auditing, and testing agent skills. Use when creating a skill, editing or reviewing an existing one, or checking that a skill works before deployment."
 ---
 
 # Make Skill
@@ -25,22 +25,24 @@ Write for a tired teammate, not a reviewer you're impressing.
 - No filler openers, no self-praise, no restating the request.
 - If the explanation is longer than the thing it explains, delete the explanation.
 
-**Every skill in this kit carries this block verbatim** — identical copies are greppable, so drift is catchable by script. A skill may append skill-specific lines after it (e.g. `code`: "Code first, then at most three lines about it.").
+**Every skill in this kit has a `## Voice` section.** Start from this block. Append a skill-specific line when testing earns it (e.g. `code`: "Code first, then at most three lines about it."), and cut lines the skill doesn't need (e.g. `ship`).
 
-Platform authoring conventions: [anthropic-best-practices](references/anthropic-best-practices.md) (snapshot of the official page).
+Platform authoring conventions: Anthropic's [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
 
 ---
 
 ## Authoring principles
 
-Current models (Claude Opus 5 / 5.5) are capable, verify their own work, and follow instructions closely. Instructions written for weaker models now make them slower and worse. Every skill meets these:
+**Keep it simple.** The best instruction is the one you didn't need to write. Change a working skill only for a failure you saw, and prefer cutting a line to adding one.
+
+Current models (Claude Opus 5 to 5.6) are capable, verify their own work, and follow instructions closely. Instructions written for weaker models now make them slower and worse. Every skill meets these:
 
 1. **No thinking or care prompts.** No "think carefully", "be careful", "double-check". Effort is the runtime control for thinking; the lines only add latency. ([Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5))
 2. **No verification the model does unprompted.** No re-read, re-verify, or "use a subagent to verify" steps — they cause over-verification with no quality gain. Self-checks list only mechanically checkable invariants (file set, IDs resolve, no source edits). ([Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5))
-3. **Default and flag.** Make routine calls and record them as overridable defaults, surfaced in the final message. Ask only when readings lead to materially different outcomes, or the call touches security, data integrity, or something irreversible. Batch those into one ask. No stop-and-wait after every phase.
+3. **Default and flag.** Make routine calls and record them as overridable defaults, surfaced in the final message. Ask only when readings lead to materially different outcomes, or the call touches security, data integrity, or something irreversible. Batch those into one ask. No stop-and-wait after every phase: Opus 5.6 already checks in more than needed. ([Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#unnecessary-check-ins))
 4. **Don't filter inside a finding pass.** "Only report high-severity" or "be conservative" makes the model report less, literally. Find everything; rank or filter in a separate step. ([Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5))
 5. **Subagents only for sizeable, independent work.** Not for work finishable in a handful of tool calls, and not to double-check. ([Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5))
-6. **Size to the task; state things once.** Output scales with the change (a two-file fix gets one page). Each fact has one home; other places point to it. Each rule is stated once, in plain imperative with a one-line why — no `CRITICAL` / `YOU MUST`, which now causes overtriggering ([best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)). Name the specific patterns to avoid, not a generic "avoid X".
+6. **Size to the task; state things once.** Output scales with the change (a two-file fix gets one page). Each fact has one home; other places point to it. Each rule is stated once, in plain imperative with a one-line why — no `CRITICAL` / `YOU MUST`, which now causes overtriggering ([best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)). Name the specific patterns to avoid, not a generic "avoid X". Never ask for dropped grammar or telegraphic style; Opus 5.6 is already concise, and such rules make it harder to read. ([Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#writing-style))
 7. **Skills that decide what to build carry the ladder and "When not to cut".** The reuse ladder (see `plan` or `code`) plus the never-cut list: trust-boundary validation, data-loss handling, security, accessibility, anything explicitly requested. ([ponytail](https://github.com/DietrichGebert/ponytail))
 8. **Repair loops iterate.** Fix, re-run, repeat until green; stop after 2–3 attempts on the same failure and surface it. Not one-shot.
 
@@ -158,7 +160,7 @@ Re-test until no new failure appears.
 
 **GREEN**
 - [ ] `name` and `description` meet the frontmatter rules
-- [ ] `## Voice` block present verbatim
+- [ ] `## Voice` section present
 - [ ] Ladder + "When not to cut" present, if the skill decides what to build
 - [ ] Body addresses observed failures only; degrees of freedom match fragility
 - [ ] With-skill run: complies, and no worse than baseline on stops, length, tokens

@@ -1,6 +1,30 @@
 <!-- Adapted from ck:preview v1.1.0 (plugins/agent-kit/skills/ck-preview). Cloned for ak:preview to stay decoupled; keep in sync manually if ck-preview improves. -->
 # CSS Patterns for HTML Diagrams
 
+## Contents
+
+- Theme Setup
+- Theme Toggle Button (MANDATORY)
+- Typography Floor
+- Background Atmosphere
+- Link Styling
+- Section / Card Components
+- Code Blocks
+- Directory Tree
+- Overflow Protection
+- Mermaid Containers
+- Grid Layouts
+- Connectors
+- Animations
+- Sparklines and Simple Charts (Pure SVG)
+- Responsive Breakpoint
+- Badges and Tags
+- Lists Inside Nodes
+- KPI / Metric Cards
+- Before / After Panels
+- Collapsible Sections
+- Prose Page Elements
+
 Reusable patterns for layout, connectors, theming, and visual effects in self-contained HTML diagrams.
 
 ## Theme Setup

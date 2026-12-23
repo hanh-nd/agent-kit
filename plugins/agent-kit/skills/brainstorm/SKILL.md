@@ -1,7 +1,7 @@
 ---
 name: brainstorm
-description: Use when a raw idea, vague feature request, architectural direction, product problem, or early requirement needs strategic discovery before implementation planning
-version: 3.0.0
+description: "Turns a raw idea into an agreed Design Brief by challenging the problem, scope, risks, and approach. Use when an idea, vague feature request, architectural direction, or product problem needs discovery before implementation planning."
+version: 3.0.1
 providers:
   claude:
     effort: medium

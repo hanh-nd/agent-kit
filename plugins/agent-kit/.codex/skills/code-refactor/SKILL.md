@@ -1,6 +1,6 @@
 ---
 name: code-refactor
-description: Analyze structure and produce a Refactor Proposal. Analysis only; no files modified.
+description: "Questions whether code has the right structure and produces a Refactor Proposal, without modifying files. Use when the user asks to refactor, restructure, or untangle code, collapse wrappers, merge similar functions, fix a wrong signature or leaky abstraction, or asks whether a design is right. For readability alone, use code-simplify."
 ---
 
 # Code Refactor
@@ -35,16 +35,6 @@ Different jobs, not degrees of the same job.
 Code can need either, both, or neither.
 
 A request about how code reads — long method, unclear names, dedup inside a function, style — goes to `code-simplify`. A request that questions whether the decomposition is right belongs here.
-
-## When to use
-
-- "Refactor this component / module / file / directory / diff"
-- "Clean up / restructure / modernize / untangle this code"
-- "This signature is wrong" / "too many parameters" / "this name lies"
-- "This abstraction leaks" / "why does X take Y"
-- "Collapse these wrappers" / "merge these similar functions"
-- "Remove the old X now that Y is done"
-- User points at code: "is this design right?"
 
 ## Before you start
 

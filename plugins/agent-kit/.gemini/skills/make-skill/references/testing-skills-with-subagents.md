@@ -1,5 +1,19 @@
 # Testing Skills With Subagents
 
+## Contents
+
+- Overview
+- When to Use
+- RED Phase: Baseline Testing (Watch It Fail)
+- GREEN Phase: Write Minimal Skill (Make It Pass)
+- VERIFY GREEN: Pressure Testing
+- REFACTOR Phase: Close Loopholes (Stay Green)
+- Meta-Testing (When GREEN Isn't Working)
+- When Skill is Bulletproof
+- Example: TDD Skill Bulletproofing
+- Common Mistakes
+- Over-constraint test (workflow and technique skills)
+
 **Load this reference when:** creating or editing skills, before deployment, to verify they work under pressure and resist rationalization.
 
 ## Overview
@@ -11,8 +25,6 @@ You run scenarios without the skill (RED - watch agent fail), write skill addres
 **Core principle:** If you didn't watch an agent fail without the skill, you don't know if the skill prevents the right failures.
 
 The cycle itself lives in `SKILL.md > RED-GREEN-REFACTOR for Skills`. This file holds the test formats: pressure scenarios, rationalization tables, meta-testing.
-
-**Complete worked example:** See examples/CLAUDE_MD_TESTING.md for a full test campaign testing CLAUDE.md documentation variants.
 
 ## When to Use
 

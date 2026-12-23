@@ -1,6 +1,6 @@
 ---
 name: code
-description: 'Implement a WBS plan or Investigation Report end-to-end — edits files in place, runs tests, halts on logic gaps.'
+description: "Implements a WBS plan or Investigation Report end to end, editing files in place, running lint and tests, and halting on logic gaps. Use when a saved plan or investigation is ready to build. Not for changes that have neither."
 model: sonnet
 effort: low
 ---
@@ -48,7 +48,7 @@ The contract names files and symbols. Anything you'd add beyond that — a helpe
 
 A helper with one caller is a line of code in the wrong place. Extract on the second caller, not the first.
 
-If you reach rung 7 for something the contract never named, that's a `plan_gap` — write the record, or halt if it changes a file boundary.
+If you reach rung 7 for something the contract never named, that's an `architecture_boundary` — write the record, or halt if it changes a file boundary.
 
 ## When not to cut
 
@@ -66,7 +66,6 @@ A deliberate corner cut with a known ceiling (global lock, O(n²) scan, naive he
 | **Nothing invented** | Every symbol, function, type, or path you import must exist in the codebase, the stdlib, or a dependency. If the contract references something missing → Logic Gap for that task (Phase 3). An invented symbol compiles fine and fails at runtime with an error nobody can trace back to the contract. |
 | **Nothing half-done** | Every change is complete and runnable. No pseudo-code, no stubs, no `TODO`. |
 | **Match the local style** | The project's existing style wins. Match the file's indentation, quotes, semicolons, export style, naming case, type strictness, error handling, and idioms exactly. Contract asks for a pattern that contradicts local convention → follow the convention, record a `code_reality_mismatch` EDR, continue. Halt only if the convention would break an AC. |
-| **No new abstractions** | Climb the ladder above. If the contract didn't name it, you probably don't need it. |
 | **No drive-by fixes** | Smells in files you're editing get logged, not fixed. Refactoring is `code-refactor`. Simplification is `code-simplify`. |
 | **One task, one edit set** | Apply each task as a coherent set of edits. Don't mix unrelated tasks in one hunk. |
 | **The contract is the spec** | Its inputs, outputs, error cases, edge cases, ACs, root cause, and recommended actions are what you build. Not your idea of better. |
@@ -160,8 +159,6 @@ Keep going on unblocked tasks. For Investigation Reports, also check the reporte
 ### Phase 4 — Implement
 
 Follow layer order (when the plan has layers) and `[S: id]` dependencies. Each task meets the contract's stated inputs, outputs, error cases, behavior statements, and edge cases word-for-word.
-
-Before every new symbol: ladder. If the contract named it, build it. If it didn't, rungs 1–6 first.
 
 A rule for one case (a channel, partner, customer) goes with the caller that needs it, or as data the shared code reads — not inside a function other callers share. A rule that needs a new import from a more specific module, or a cycle, is in the wrong module. Contract puts it there anyway → follow the contract and record an `architecture_boundary` EDR with `Needs review: yes`.
 

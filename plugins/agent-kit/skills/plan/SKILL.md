@@ -1,7 +1,7 @@
 ---
 name: plan
-description: 'Use when a user needs an implementation plan, WBS, architecture review, acceptance criteria coverage, or handoff artifacts before coding'
-version: 6.1.0
+description: "Writes an implementation plan checked against the real code, with tasks, contracts, and acceptance-criteria coverage. Use when the user asks to plan a change of any size before building it, even a one-file change, or needs a WBS or architecture review."
+version: 6.1.1
 providers:
   claude:
     effort: medium

@@ -1,7 +1,7 @@
 ---
 name: clarify
-description: "Use when a ticket, feature request, or Design Brief has acceptance criteria with unknowns, silent cases, ambiguous scope, or potential conflicts with existing system behavior — before writing an implementation plan with /plan."
-version: 5.0.0
+description: "Resolves the business questions a ticket or Design Brief leaves open and saves a Clarification Brief. Use when acceptance criteria have unknowns, silent cases, ambiguous scope, or conflicts with existing behavior, before writing a plan."
+version: 5.0.1
 providers:
   claude:
     effort: medium

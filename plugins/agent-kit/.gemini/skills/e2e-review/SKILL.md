@@ -1,6 +1,6 @@
 ---
 name: e2e-review
-description: Review Playwright, Cypress, browser automation, and end-to-end test diffs with the same evidence standard as code-review, but using E2E-specific judgment around user-flow proof, selector stability, waits, isolation, diagnostics, and CI reliability.
+description: "Reviews end-to-end test changes for user-flow proof, selector stability, waits, isolation, diagnostics, and CI reliability. Use when a diff is mostly Playwright, Cypress, browser automation, or E2E fixtures or CI config."
 ---
 
 # E2E Review

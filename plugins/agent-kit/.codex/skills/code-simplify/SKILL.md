@@ -1,6 +1,6 @@
 ---
 name: code-simplify
-description: Improve readability — better names, guard clauses, dead-code removal — without changing behavior or signatures.
+description: "Improves readability with better names, guard clauses, and dead-code removal, without changing behavior or signatures. Use when the user asks to simplify, tidy, or make code easier to read. For structural changes, use code-refactor."
 ---
 
 # Code Simplify

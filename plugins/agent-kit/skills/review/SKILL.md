@@ -1,10 +1,10 @@
 ---
 name: review
-version: 2.0.0
-description: Review local uncommitted changes with Jira context. Accepts an optional base branch/commit.
+version: 2.0.1
+description: "Reviews local uncommitted changes, using the Jira ticket from the branch name as intent. Use when the user asks to review local or working-tree changes, optionally against a base branch or commit."
 providers:
   claude:
-    effort: high
+    effort: medium
 ---
 
 # Review Local Changes
@@ -89,17 +89,11 @@ TICKET_ID=$(echo "$CURRENT_BRANCH" | grep -oE '[A-Z]+-[0-9]+' | head -1 || true)
 - If `TICKET_ID` is non-empty: call `kit_jira_get_ticket(ticketId: "$TICKET_ID")` and pass the ticket body as intent to the child skill. If the tool call fails, proceed without intent — do not block the review.
 - If `TICKET_ID` is empty: proceed with no intent. Do not warn, do not prompt. This is the expected case for branches without ticket references.
 
-### Phase 3 — Route it
+### Phase 3 — Run the review
 
-Inspect the diff from Phase 1 to determine the review path:
+Load `code-review`. It routes E2E diffs to `e2e-review` itself. Pass it:
 
-- **E2E-only:** The diff primarily changes Playwright, Cypress, browser automation, E2E fixtures, visual regression, accessibility automation, or E2E CI configuration — load `e2e-review`.
-- **Mixed:** The diff contains both production code and E2E changes — load `code-review` for the production-code portion and `e2e-review` for the E2E portion, then combine the verdicts into a single report.
-- **Production-only:** All other diffs — load `code-review`.
-
-Pass to the chosen skill(s):
-
-- **Diff** — from Phase 1 (full diff for single-skill path; split by file type for the mixed path).
+- **Diff** — from Phase 1.
 - **Intent** — Jira ticket body if available; otherwise absent.
 - **Codebase access** — always full (running locally in the target repository).
 

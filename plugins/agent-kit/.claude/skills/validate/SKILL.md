@@ -1,7 +1,7 @@
 ---
 name: validate
-description: 'Run any skill and validate its output in a PASS/FAILED loop. Append `with /validate` to any command.'
-effort: high
+description: "Runs any skill and checks its output against the original request in a bounded PASS/FAILED loop, or judges an existing artifact once. Use when the user appends `with /validate` to a command or asks to validate an artifact against a requirement."
+effort: medium
 ---
 
 # 🛡️ Validate
@@ -57,7 +57,7 @@ Re-run without --isolate, or remove the flag.
 | **Artifact**         | Yes         | Mode A: producer's output. Mode B: explicit path passed by the user.              |
 | **Expectation**      | Yes         | Mode A: the producer's input (Design Brief, ticket, plan). Mode B: `--against`.   |
 | **Producer command** | Mode A only | Parsed from the user's invocation.                                                |
-| **Loop budget**      | No          | Default `3`. Override via `--budget=N`.                                           |
+| **Loop budget**      | No          | Default `3`, min `1`. Override via `--budget=N`.                                  |
 | **`--isolate`**      | No          | Mode A only. Forces producer to run as a subagent. Allowlist-gated.               |
 
 Unresolvable expectation (no brief, ticket, or `--against`) → halt and request it. **Do not invent a goal to validate against.**
@@ -84,20 +84,7 @@ If the producer halts on its own (Logic Gap, Hard Stop), surface the halt verbat
 
 Spawn the validator subagent with: the frozen expectation, the artifact path, and the artifact type (inferred from content). Full isolation — no conversation history, no producer reasoning trace.
 
-The validator returns:
-
-```
-VERDICT: PASS
-```
-
-or
-
-```
-VERDICT: FAILED
-
-BLOCKERS:
-- [file:line or section] — [what is wrong and why it fails the expectation]
-```
+The validator's reply starts with `VERDICT: PASS` or `VERDICT: FAILED`, followed by `BLOCKERS:` (when failed) and `CLEARANCES:`.
 
 BLOCKERs only — non-blocking observations belong to `code-review` after the gate passes.
 
@@ -159,10 +146,6 @@ These close the bias gap from running producers in main context. They stop self-
 3. **No verdict synthesis.** Validator crashed/malformed/out-of-context → re-spawn once; second failure → `Status: BLOCKED` with malformed output attached. Do not guess.
 4. **Frozen expectation.** No added criteria mid-loop, no dropped criteria the producer struggles with, no re-reading the source between attempts. Changed expectations = new `validate` invocation; this run halts.
 
-## Loop Budget
-
-Default `3` attempts (`--budget=N`, min `1`). Exhaustion → Phase 5 `PARTIAL` — never a silent halt; the user needs the diagnosis to decide next steps.
-
 ## Halt and surface
 
 - **Expectation Unresolvable** — no Design Brief, ticket, or `--against`.
@@ -171,8 +154,3 @@ Default `3` attempts (`--budget=N`, min `1`). Exhaustion → Phase 5 `PARTIAL` �
 - **`--isolate` Misuse** — non-allowlisted producer.
 - **Validator Subagent Failure** — re-spawn once, then `Status: BLOCKED`.
 - **Goalpost Drift Detected** — expectation hash changed mid-loop.
-
-## How it fits with the rest
-
-- **Producers** are untouched — they never know they're being wrapped.
-- **`code-review`** runs after `validate` passes. The validator catches "wrong"; code-review catches "could be better". Same for `code-refactor` and `code-simplify`.

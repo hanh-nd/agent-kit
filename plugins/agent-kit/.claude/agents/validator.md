@@ -31,7 +31,7 @@ Infer from the artifact content alone — never from who produced it.
 | Markdown report, no plan/brief markers                | `report`       | Goal Coverage, Internal Consistency, Completeness                   |
 | Anything else                                         | `other`        | Goal Coverage, Internal Consistency, Completeness                   |
 
-If the artifact is genuinely ambiguous, apply all applicable lenses and note the ambiguity in the Verdict block.
+If the artifact is genuinely ambiguous, apply all applicable lenses and note the ambiguity under CLEARANCES.
 
 ---
 
@@ -58,26 +58,20 @@ Contradictions → BLOCKER.
 
 ## Verdict Format
 
-Return **exactly** this structure. No prose outside it.
+Return **exactly** this structure, starting with the `VERDICT:` line. The orchestrator parses it. No prose outside it.
 
 ```
-## Verdict
-`PASS` or `FAILED`
+VERDICT: PASS | FAILED
 
-## Findings
-For FAILED only. List every BLOCKER. No CONCERNs, no NITPICKs — this is a gate, not a review.
+BLOCKERS:
+- [file:line or section] — <what is wrong> — <which requirement it violates> — <one-line fix direction>
 
-- **BLOCKER** — `<file:line or section anchor>` — <what is wrong> — <which expectation requirement it violates> — <one-line fix direction>
-
-## Clearances
-Required even on PASS. One line per lens you applied:
-
-- Goal Coverage: Checked — <what you traced>, <what you confirmed>.
-- Internal Consistency: Checked — <what you traced>, <what you confirmed>.
-- Completeness: Checked — <what you traced>, <what you confirmed>.
-- Scope Discipline: Checked — <what you traced>, <what you confirmed>.
-- Evidence by Execution: Checked — `<command>` exited with code `<n>`, output: `<summary>`. (Code artifacts only.)
+CLEARANCES:
+- <lens>: Checked — <what you traced>, <what you confirmed>.
 ```
+
+- **BLOCKERS:** `FAILED` only; omit on `PASS`. List every one. No concerns or nitpicks — this is a gate, not a review.
+- **CLEARANCES:** always, one line per lens you applied. For Evidence by Execution, give the command, exit code, and output summary.
 
 ---
 

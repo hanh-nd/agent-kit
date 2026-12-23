@@ -1,7 +1,7 @@
 ---
 name: preview
-description: "Use when a markdown document — a Design Brief, implementation plan, investigation/research report, or any handoff — is a wall of text and you want a glanceable, human-friendly visual instead of reading prose."
-version: 2.0.0
+description: "Turns a markdown document into one self-contained, glanceable HTML page. Use when a Design Brief, plan, report, or other handoff is a wall of text and the user wants a visual."
+version: 2.0.1
 providers:
   claude:
     argument-hint: "[path-to-file-or-folder]"

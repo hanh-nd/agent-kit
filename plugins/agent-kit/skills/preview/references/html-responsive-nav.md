@@ -1,6 +1,13 @@
 <!-- Adapted from ck:preview v1.1.0 (plugins/agent-kit/skills/ck-preview). Cloned for ak:preview to stay decoupled; keep in sync manually if ck-preview improves. -->
 # Responsive Section Navigation
 
+## Contents
+
+- Layout Structure
+- CSS
+- JavaScript — Scroll Spy
+- Adaptation Notes
+
 Navigation pattern for multi-section pages (reviews, recaps, dashboards). Provides a sticky sidebar TOC on desktop and a sticky horizontal scrollable bar on mobile.
 
 ## Layout Structure
