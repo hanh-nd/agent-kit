@@ -1,6 +1,6 @@
 {
   "name": "@hanhnd/agent-kit-plugin",
-  "version": "1.0.58",
+  "version": "1.0.59",
   "description": "Super Engineer - Team of AI Agents for software development (Claude Code Plugin)",
   "type": "module",
   "private": true,
@@ -10,8 +10,8 @@
   },
   "scripts": {
     "build:plugin": "node dist/utils/build-plugin.js",
-    "build": "tsc && npm run build:plugin",
-    "test": "tsc && node --test $(find dist/tests -name '*.test.js' | tr '\\n' ' ')"
+    "build": "rm -rf dist && tsc && npm run build:plugin",
+    "test": "rm -rf dist && tsc && node --test $(find dist/tests -name '*.test.js' | tr '\\n' ' ')"
   },
   "devDependencies": {
     "@types/node": "^22.15.21",

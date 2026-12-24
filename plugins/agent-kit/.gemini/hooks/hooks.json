@@ -14,20 +14,6 @@
         ]
       }
     ],
-    "BeforeModel": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "name": "security-blocker",
-            "type": "command",
-            "command": "node \"${extensionPath}/scripts/security-privacy.js\"",
-            "description": "Hard-block access to sensitive files",
-            "timeout": 5000
-          }
-        ]
-      }
-    ],
     "BeforeTool": [
       {
         "matcher": "",

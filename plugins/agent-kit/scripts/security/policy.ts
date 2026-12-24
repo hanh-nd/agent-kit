@@ -1,84 +1,118 @@
-#!/usr/bin/env node
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import { KIT_PATH, PROJECT_DIR } from '../constants.js';
+import { isRecord, noOp } from '../utils.js';
+import type { FileAccess, SecuritySettings } from '@types';
 
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
-import {
-  ENFORCEMENT_MODES,
-  FORBIDDEN_DIRS,
-  FORBIDDEN_FILES,
-  FORBIDDEN_PATTERN_STRINGS,
-} from './constants.js';
-import { getSecurityConfig, loadSettings } from './utils.js';
-import { PROJECT_DIR } from '../constants.js';
-import type { SecurityPolicy } from '@types';
-
-const KNOWN_ENV_VAR_NAMES = [
-  'HOME',
-  'XDG_CONFIG_HOME',
-  'XDG_DATA_HOME',
-  'USER',
-  'LOGNAME',
-  'TMPDIR',
-  'TMP',
-  'TEMP',
+/** Files whose content must not be read. Matched against the absolute path. */
+const SECRETS = [
+  /\/\.(ssh|aws|kube|gnupg|docker)(\/|$)/i,
+  /\/\.env(?![a-z])(?!\.(example|sample|template|dist)$)[^/]*$/i,
+  /\/\.(npmrc|yarnrc|netrc|gitconfig|profile|bash_profile|bashrc|zshrc|bash_history|zsh_history)$/i,
+  /\/\.[^/]+\/credentials$/i,
+  /\/id_(rsa|ed25519|ecdsa)[^/]*$/i,
+  /\.pem$/i,
+  /(credentials|secrets?)\.json$/i,
 ];
 
-function realpathBestEffort(p: string): string {
+/** This hook's own settings: an agent must not be able to switch it off. */
+const HOOK_SETTINGS = /\/\.agent-kit\/settings\.json$/i;
+
+const DEVICES = ['/dev/null', '/dev/stdout', '/dev/stderr', '/dev/tty'];
+
+const HOME = os.homedir();
+const CLAUDE_HOME = process.env.CLAUDE_CONFIG_DIR || path.join(HOME, '.claude');
+const CODEX_HOME = process.env.CODEX_HOME || path.join(HOME, '.codex');
+
+/**
+ * Writable besides the workspace: temp files and each agent's own memory. The
+ * rest of an agent's home holds its settings and hooks, so it stays protected.
+ * A `*` matches exactly one path segment.
+ */
+const WRITABLE = [
+  os.tmpdir(),
+  '/tmp',
+  path.join(CLAUDE_HOME, 'projects/*/memory'),
+  path.join(CODEX_HOME, 'memories'),
+  path.join(CODEX_HOME, 'memories_v2'),
+  path.join(HOME, '.gemini/GEMINI.md'),
+];
+
+/** Resolves symlinks, including those above a file that does not exist yet. */
+function realPath(target: string): string {
   try {
-    return fs.realpathSync(p);
+    return fs.realpathSync(target);
   } catch {
-    return p;
+    const parent = path.dirname(target);
+    return parent === target ? target : path.join(realPath(parent), path.basename(target));
   }
 }
 
-function expandTilde(p: string): string {
-  if (p === '~') return os.homedir();
-  if (p.startsWith('~/') || p.startsWith('~\\')) return path.join(os.homedir(), p.slice(2));
-  return p;
+function segments(target: string): string[] {
+  const caseInsensitive = process.platform === 'darwin' || process.platform === 'win32';
+  return (caseInsensitive ? target.toLowerCase() : target).split(path.sep).filter(Boolean);
 }
 
-export function loadPolicy(): Readonly<SecurityPolicy> {
+function isWithin(target: string, root: string): boolean {
+  const parts = segments(target);
+  return segments(root).every((part, i) => (part === '*' ? i in parts : part === parts[i]));
+}
+
+function loadSettings(): SecuritySettings {
+  try {
+    const settings: unknown = JSON.parse(
+      fs.readFileSync(path.join(KIT_PATH, 'settings.json'), 'utf8')
+    );
+    return isRecord(settings) && isRecord(settings.security) ? settings.security : {};
+  } catch {
+    return {};
+  }
+}
+
+export function createPolicy() {
   const settings = loadSettings();
-  const cfg = getSecurityConfig(settings);
+  const extra = Array.isArray(settings.allowedOutsidePaths)
+    ? settings.allowedOutsidePaths.filter((root) => typeof root === 'string')
+    : [];
+  const writable = [PROJECT_DIR, ...WRITABLE, ...extra].map((root) =>
+    realPath(path.resolve(PROJECT_DIR, root.replace(/^~(?=$|[\\/])/, HOME)))
+  );
 
-  const projectDir = realpathBestEffort(PROJECT_DIR);
-  const homeDir = realpathBestEffort(os.homedir());
-  const caseInsensitive = ['darwin', 'win32'].includes(process.platform);
+  /** Says why an access is not allowed, or returns null when it is. */
+  function violation({ path: target, mode }: FileAccess): string | null {
+    const real = realPath(target);
+    const matches = (pattern: RegExp) =>
+      [target, real].some((file) => pattern.test(file.split(path.sep).join('/')));
 
-  const forbiddenFiles = [...FORBIDDEN_FILES].map((f) => f.toLowerCase());
-  const forbiddenRegexes = FORBIDDEN_PATTERN_STRINGS.map((p) => new RegExp(p, 'i'));
-  const forbiddenDirs = [...FORBIDDEN_DIRS].map((d) => d.toLowerCase());
-
-  const allowedOutsidePaths = cfg.allowedOutsidePaths
-    .map((p) => expandTilde(p))
-    .filter((p) => {
-      try {
-        fs.realpathSync(p);
-        return true;
-      } catch {
-        return false;
-      }
-    })
-    .map((p) => realpathBestEffort(p));
-
-  const knownEnvVars: Record<string, string> = {};
-  for (const name of KNOWN_ENV_VAR_NAMES) {
-    if (process.env[name] !== undefined) {
-      knownEnvVars[name] = process.env[name];
+    if (mode === 'read') {
+      return SECRETS.some(matches)
+        ? `'${target}' is a protected secret and must not be read`
+        : null;
     }
+    if (matches(HOOK_SETTINGS)) return `'${target}' can only be changed by the user`;
+    if (settings.allowOutside === true || DEVICES.includes(target)) return null;
+    return writable.some((root) => isWithin(real, root))
+      ? null
+      : `'${target}' is outside the workspace and must not be changed`;
   }
 
-  return Object.freeze({
-    enforcementMode: cfg.enforcementMode ?? ENFORCEMENT_MODES.BLOCK,
-    projectDir,
-    homeDir,
-    caseInsensitive,
-    forbiddenFiles: Object.freeze(forbiddenFiles),
-    forbiddenRegexes: Object.freeze(forbiddenRegexes),
-    forbiddenDirs: Object.freeze(forbiddenDirs),
-    allowedOutsidePaths: Object.freeze(allowedOutsidePaths),
-    allowOutside: cfg.allowOutside ?? false,
-    knownEnvVars: Object.freeze(knownEnvVars),
-  });
+  /** Stops the tool call. In audit mode, logs the violation and lets it through. */
+  function block(reason: string): never {
+    if (settings.enforcementMode === 'audit') {
+      try {
+        const log = path.join(KIT_PATH, 'logs', 'security-audit.log');
+        fs.appendFileSync(log, `[${new Date().toISOString()}] AUDIT: ${reason}\n`);
+      } catch {
+        // A logging failure must not block the tool call.
+      }
+      noOp();
+    }
+    process.stderr.write(
+      `Security Block: ${reason}. Do not try another way; ask the user if you need this.\n`
+    );
+    process.exit(2);
+  }
+
+  return { violation, block };
 }
