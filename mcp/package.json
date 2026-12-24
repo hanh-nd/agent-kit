@@ -1,12 +1,11 @@
 {
   "name": "@hanhnd/agent-kit",
-  "version": "1.0.45",
+  "version": "1.0.46",
   "description": "Agent Kit MCP server for software development agent workflows",
   "type": "module",
   "main": "dist/server.js",
   "bin": {
-    "agent-kit": "dist/server.js",
-    "cli": "dist/cli.js"
+    "agent-kit": "dist/server.js"
   },
   "files": [
     "dist",
@@ -22,18 +21,14 @@
   },
   "scripts": {
     "build": "rm -rf dist && tsc && npm run bundle",
-    "bundle": "esbuild src/entrypoints/server.ts src/entrypoints/cli.ts --bundle --platform=node --format=esm --outdir=dist --external:node:* --external:libsql --external:fastembed --external:node-llama-cpp",
+    "bundle": "esbuild src/entrypoints/server.ts --bundle --platform=node --format=esm --outdir=dist --external:node:*",
     "dev": "tsc --watch",
     "prepublishOnly": "npm run build",
     "test": "tsc && node --test $(find dist -name '*.test.js' | tr '\\n' ' ')"
   },
   "dependencies": {
-    "node-llama-cpp": "^3.0.0",
     "@modelcontextprotocol/sdk": "^1.13.1",
     "dedent": "^1.5.3",
-    "fastembed": "^1.14.0",
-    "libsql": "^0.5.29",
-    "stopword": "^3.1.5",
     "zod": "^3.24.4"
   },
   "devDependencies": {

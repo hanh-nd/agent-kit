@@ -8,16 +8,6 @@
       "name": "ak",
       "source": "./plugins/agent-kit/.claude",
       "description": "Super Engineer - Team of AI Agents"
-    },
-    {
-      "name": "mk",
-      "source": "./plugins/memory-kit/.claude",
-      "description": "Memory Kit - persistent context and knowledge base"
-    },
-    {
-      "name": "lk",
-      "source": "./plugins/learning-kit/.claude",
-      "description": "The Scholar - AI learning agent for mastering new subjects"
     }
   ]
 }

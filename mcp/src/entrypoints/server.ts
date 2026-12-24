@@ -12,8 +12,6 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { registerCoreTools } from '../mcp/core.js';
 import { registerAgentTools } from '../mcp/agent.js';
 import { registerIntegrationTools } from '../mcp/integration.js';
-import { registerMemoryTools } from '../mcp/memory.js';
-import { getWorkspaceRoot } from '../utils/utils.js';
 
 const server = new McpServer({
   name: 'kit-agents',
@@ -28,17 +26,9 @@ registerIntegrationTools(server);
 registerCoreTools(server);
 registerAgentTools(server);
 
-const workspaceRoot = getWorkspaceRoot();
-const memorySubsystem = registerMemoryTools(server, workspaceRoot);
-
 // ═══════════════════════════════════════════════════════════════
 // START SERVER
 // ═══════════════════════════════════════════════════════════════
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
-
-// Fire-and-forget startup indexing — must run after server.connect
-if (memorySubsystem) {
-  void memorySubsystem.startWarmup();
-}

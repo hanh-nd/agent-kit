@@ -7,7 +7,7 @@ import { registerCoreTools } from './core.js';
 import { registerAgentTools } from './agent.js';
 import { registerIntegrationTools } from './integration.js';
 
-const EXPECTED_NON_MEMORY_TOOLS = [
+const EXPECTED_TOOLS = [
   'kit_save_handoff',
   'kit_delegate',
   'kit_get_bitbucket_pr',
@@ -32,22 +32,22 @@ async function buildClientWithTools(): Promise<Client> {
 }
 
 describe('MCP tool registration smoke tests', () => {
-  test('R1: all 8 non-memory tool names are registered', async () => {
+  test('R1: all 8 tool names are registered', async () => {
     const client = await buildClientWithTools();
     const { tools } = await client.listTools();
     const names = tools.map((t) => t.name);
 
-    for (const expected of EXPECTED_NON_MEMORY_TOOLS) {
+    for (const expected of EXPECTED_TOOLS) {
       assert.ok(names.includes(expected), `expected tool "${expected}" to be registered, got: ${names.join(', ')}`);
     }
   });
 
-  test('R2: each non-memory tool has a non-empty description and inputSchema (BC3)', async () => {
+  test('R2: each tool has a non-empty description and inputSchema (BC3)', async () => {
     const client = await buildClientWithTools();
     const { tools } = await client.listTools();
     const byName = Object.fromEntries(tools.map((t) => [t.name, t]));
 
-    for (const name of EXPECTED_NON_MEMORY_TOOLS) {
+    for (const name of EXPECTED_TOOLS) {
       const tool = byName[name];
       assert.ok(tool, `tool "${name}" not found`);
       assert.ok(tool.description && tool.description.length > 0, `tool "${name}" must have a non-empty description`);
