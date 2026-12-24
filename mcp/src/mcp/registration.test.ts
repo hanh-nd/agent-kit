@@ -12,6 +12,7 @@ const EXPECTED_TOOLS = [
   'kit_delegate',
   'kit_get_bitbucket_pr',
   'kit_create_bitbucket_pr',
+  'kit_update_bitbucket_pr',
   'kit_find_bitbucket_reviewers',
   'kit_get_bitbucket_pr_comments',
   'kit_jira_get_ticket',
@@ -32,7 +33,7 @@ async function buildClientWithTools(): Promise<Client> {
 }
 
 describe('MCP tool registration smoke tests', () => {
-  test('R1: all 8 tool names are registered', async () => {
+  test('R1: all 9 tool names are registered', async () => {
     const client = await buildClientWithTools();
     const { tools } = await client.listTools();
     const names = tools.map((t) => t.name);

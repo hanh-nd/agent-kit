@@ -1,6 +1,6 @@
 /**
  * Integration Tools - Bitbucket, Jira, Confluence
- * Tools: kit_get_bitbucket_pr, kit_create_bitbucket_pr, kit_find_bitbucket_reviewers, kit_get_bitbucket_pr_comments, kit_jira_get_ticket, kit_confluence_get_page
+ * Tools: kit_get_bitbucket_pr, kit_create_bitbucket_pr, kit_update_bitbucket_pr, kit_find_bitbucket_reviewers, kit_get_bitbucket_pr_comments, kit_jira_get_ticket, kit_confluence_get_page
  */
 
 import { writeFileSync } from 'fs';
@@ -29,6 +29,9 @@ const BitbucketPrSchema = z.object({
   author: z.object({ display_name: z.string(), nickname: z.string() }),
   source: z.object({ branch: z.object({ name: z.string() }) }),
   destination: z.object({ branch: z.object({ name: z.string() }) }),
+  reviewers: z.array(z.object({ uuid: z.string() })).optional(),
+  draft: z.boolean().optional(),
+  close_source_branch: z.boolean().optional(),
 });
 
 // Response of POST /pullrequests (201). Permissive beyond what the output renders.
@@ -181,6 +184,7 @@ export const REQUIRED_SCOPES = {
     'read:workspace:bitbucket',
     'read:user:bitbucket',
   ],
+  kit_update_bitbucket_pr: ['read:pullrequest:bitbucket', 'write:pullrequest:bitbucket'],
   kit_find_bitbucket_reviewers: ['read:workspace:bitbucket', 'read:user:bitbucket'],
   kit_jira_get_ticket: ['read:jira-work'],
   kit_confluence_get_page: ['read:page:confluence'],
@@ -218,11 +222,17 @@ export function buildAtlassianContext(product: 'jira' | 'confluence'): Atlassian
   return { auth: buildBasicAuth('ATLASSIAN_USER_EMAIL', PRODUCT_TOKEN_KEY[product]), cloudId };
 }
 
-async function callRestApi(url: string, auth: string, accept = 'application/json', body?: unknown): Promise<unknown> {
+async function callRestApi(
+  url: string,
+  auth: string,
+  accept = 'application/json',
+  body?: unknown,
+  method = 'POST',
+): Promise<unknown> {
   const headers: Record<string, string> = { Authorization: auth, Accept: accept };
   const init: RequestInit = { headers };
   if (body !== undefined) {
-    init.method = 'POST';
+    init.method = method;
     headers['Content-Type'] = 'application/json';
     init.body = JSON.stringify(body);
   }
@@ -722,6 +732,60 @@ export async function handleCreateBitbucketPr(
   }
 }
 
+export interface UpdateBitbucketPrArgs {
+  input: string;
+  workspace?: string;
+  repoSlug?: string;
+  title?: string;
+  description?: string;
+}
+
+/**
+ * Handler for kit_update_bitbucket_pr. Bitbucket's PUT drops reviewers left out of the body,
+ * so the PR is read first and its other settings are sent back unchanged.
+ * Never rejects — every failure path resolves to an actionable mcpText message.
+ */
+export async function handleUpdateBitbucketPr(
+  args: UpdateBitbucketPrArgs,
+): Promise<{ content: [{ type: 'text'; text: string }] }> {
+  try {
+    const ref = resolveBitbucketPr(args.input, args.workspace, args.repoSlug);
+    if (!ref.ok) return mcpText(ref.error);
+    if (args.title === undefined && args.description === undefined) {
+      return mcpText('❌ Nothing to update: pass title, description, or both.');
+    }
+    const title = args.title?.trim();
+    if (title === '') return mcpText('❌ title cannot be empty.');
+
+    const auth = buildBasicAuth('BITBUCKET_USER_EMAIL', 'BITBUCKET_API_TOKEN');
+    const url = `${BITBUCKET_API}/repositories/${ref.ws}/${ref.repo}/pullrequests/${ref.prId}`;
+    const parseResult = BitbucketPrSchema.safeParse(await callRestApi(url, auth));
+    if (!parseResult.success) {
+      return mcpText(`❌ PR not updated — could not read its current state: ${parseResult.error.message}`);
+    }
+    const pr = parseResult.data;
+    if (pr.state !== 'OPEN') return mcpText(`❌ PR #${pr.id} is ${pr.state}; only open PRs can be updated.`);
+    if (!pr.reviewers)
+      return mcpText('❌ PR not updated — Bitbucket did not return its reviewers, so they could be lost.');
+
+    const body = {
+      title: title ?? pr.title,
+      description: args.description ?? pr.description ?? '',
+      reviewers: pr.reviewers.map(({ uuid }) => ({ uuid })),
+      draft: pr.draft,
+      close_source_branch: pr.close_source_branch,
+    };
+    await callRestApi(url, auth, 'application/json', body, 'PUT');
+
+    const changed = [title !== undefined && 'title', args.description !== undefined && 'description'].filter(Boolean);
+    return mcpText(
+      `✅ Updated ${changed.join(' and ')} of PR #${pr.id}: ${body.title}\n**URL:** https://bitbucket.org/${ref.ws}/${ref.repo}/pull-requests/${pr.id}`,
+    );
+  } catch (error) {
+    return mcpText(errorText(error, 'kit_update_bitbucket_pr'));
+  }
+}
+
 function describeInlineAnchor(inline: NonNullable<BitbucketComment['inline']>): string {
   if (inline.to) {
     return inline.start_to && inline.start_to !== inline.to
@@ -961,6 +1025,31 @@ ${pr.description || 'No description'}`;
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     async (args) => handleCreateBitbucketPr(args),
+  );
+
+  // TOOL: UPDATE BITBUCKET PR
+  server.registerTool(
+    'kit_update_bitbucket_pr',
+    {
+      title: 'Update Bitbucket PR',
+      description:
+        'Update the title and/or description of an open Bitbucket PR. Reviewers, branches and draft state stay as they are. The description is replaced, not appended: to keep parts of it, read the PR with kit_get_bitbucket_pr first and pass the full new text.',
+      inputSchema: {
+        input: z.string().describe('Bitbucket PR URL or numeric PR ID'),
+        workspace: z
+          .string()
+          .optional()
+          .describe('Bitbucket workspace slug (required for numeric ID if BITBUCKET_DEFAULT_WORKSPACE not set)'),
+        repoSlug: z.string().optional().describe('Bitbucket repo slug (required for numeric ID)'),
+        title: z.string().optional().describe('New title; omit to keep the current one'),
+        description: z
+          .string()
+          .optional()
+          .describe('New full description (markdown); omit to keep the current one, "" to clear it'),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+    },
+    async (args) => handleUpdateBitbucketPr(args),
   );
 
   // TOOL: FIND BITBUCKET REVIEWERS

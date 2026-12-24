@@ -78,6 +78,8 @@ Never `--no-verify`. Mechanical hook failure (unused import, formatting) → fix
 - `reviewers` — from step 1.
 - `draft: true` only if asked. Omit `closeSourceBranch` unless asked.
 
+The branch already has an open PR (the push output links to it) → don't create another. Update its title or description with `kit_update_bitbucket_pr` when they no longer match the change. It replaces the whole description, so read the PR first and keep what a person wrote.
+
 One repo fails → finish the others, report it.
 
 ### 6. Post to Slack (only if asked)

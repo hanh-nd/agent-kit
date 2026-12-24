@@ -1,7 +1,7 @@
 ---
 name: ship
 description: 'Commit, push, and open Bitbucket PRs with reviewers by name; optionally post the links to Slack. E.g. "/ship draft to Dien and Dung, then send slack message to code-review: @enablement please review".'
-version: 1.0.0
+version: 1.1.0
 providers:
   claude:
     model: sonnet
@@ -86,6 +86,8 @@ Never `--no-verify`. Mechanical hook failure (unused import, formatting) → fix
 - `destinationBranch` — from step 1. Always pass it.
 - `reviewers` — from step 1.
 - `draft: true` only if asked. Omit `closeSourceBranch` unless asked.
+
+The branch already has an open PR (the push output links to it) → don't create another. Update its title or description with `kit_update_bitbucket_pr` when they no longer match the change. It replaces the whole description, so read the PR first and keep what a person wrote.
 
 One repo fails → finish the others, report it.
 

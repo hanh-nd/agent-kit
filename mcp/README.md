@@ -44,6 +44,7 @@ Per tool:
 | `kit_get_bitbucket_pr`          | `read:pullrequest:bitbucket`; `read:repository:bitbucket` for the diff (the PR diff redirects to the repository diff)         |
 | `kit_get_bitbucket_pr_comments` | `read:pullrequest:bitbucket`                                                                                                  |
 | `kit_create_bitbucket_pr`       | `read:pullrequest:bitbucket`, `write:pullrequest:bitbucket`; `read:workspace:bitbucket` for reviewers given by name; `read:user:bitbucket` to skip the PR author |
+| `kit_update_bitbucket_pr`       | `read:pullrequest:bitbucket`, `write:pullrequest:bitbucket`                                                                   |
 | `kit_find_bitbucket_reviewers`  | `read:workspace:bitbucket`; `read:user:bitbucket` to flag the PR author                                                       |
 | `kit_jira_get_ticket`           | `read:jira-work`                                                                                                              |
 | `kit_confluence_get_page`       | `read:page:confluence`                                                                                                        |

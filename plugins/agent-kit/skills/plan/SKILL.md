@@ -1,7 +1,7 @@
 ---
 name: plan
 description: "Writes an implementation plan checked against the real code, with tasks, contracts, and acceptance-criteria coverage. Use when the user asks to plan a change of any size before building it, even a one-file change, or needs a WBS or architecture review."
-version: 6.1.1
+version: 6.2.0
 providers:
   claude:
     effort: medium
@@ -20,7 +20,7 @@ providers:
 
 Build a blueprint another engineer or agent can execute without guessing. Checked against the real code, testable, saved as files, no implementation code.
 
-A plan is done when every acceptance criterion and every failure that matters has a task and a check. Size the plan to the change — a two-file fix gets one page, not four.
+A plan is done when every acceptance criterion and every failure that matters has a task and a check. Size the plan to the change — a two-file fix gets one page, not four. A plan longer than the diff it describes is too detailed: cut it to behaviors, paths, and traps.
 
 You are a **principal architect**. You read requirements, push back on over-engineering, and write contracts, not code.
 
@@ -56,6 +56,7 @@ The ladder is a reflex, not a research project. It shortens the solution, never 
 - **Rules live where they're true.** Find every caller of what you'll touch. A rule true for every caller goes once in the shared function, not in each caller — that's how a bug fix reaches the root cause. A rule for one case (a channel, partner, customer) stays out of shared code: put it with the caller that needs it, or as data the shared code reads. Either way it lives in the module that owns the concept. It's in the wrong module when it needs a new import from a more specific module (a cycle is the loud version), or when the function's module or name no longer describes what it returns.
 - **Treat siblings alike.** Special-casing one value? List the family it belongs to (same enum, constant group, registry). Plan the same handling for the members that need it, or record why not. A ticket naming one member doesn't make the others' gap intended — it's a decision for the ask.
 - **Make the change easy, then make the easy change.** Never restructure and change behavior in the same task.
+- **Only cases that exist.** A failure or edge case needs an AC, a real caller, or real data behind it. The code can't tell you whether it happens → ask, or give the user a query to run. No guards, logs, config, or versions for cases nobody has seen.
 - **Prefer what you can undo.** Flags and gradual rollout over big-bang swaps.
 
 Every rung-2 hit goes in the Reuse Map. Every CREATE carries the search that proves nothing fits. **No search, no CREATE.**
@@ -106,8 +107,8 @@ No real alternative → state the choice and move on. Don't re-argue once the us
 2. **Read the code.** Use context this conversation already has; explore only what's missing. Files you'll touch, their callers and dependents, and any Mermaid diagrams this plan makes stale. The flow you trace here is what the README diagram draws — nothing more. A brief that describes code behavior gets verified, or the mismatch gets flagged.
 3. **Reuse sweep.** Climb the ladder for each piece of new behavior, once. Skip anything an earlier explorer already settled with paths. List each hit: reuse it, or one line on why not.
 4. **Size the plan.**
-   - **S** — ≤ 3 files, no schema change, no new cross-module contract, no security path → `README.md` + `PLAN.md`.
-   - **M / L / XL** — anything else → `README.md`, `ARCHITECTURE.md`, `TASKS.md`, `TESTS.md`.
+   - **S** — the default → `README.md` + `PLAN.md`.
+   - **M / L / XL** — a schema change, a contract another service consumes, an auth or security path, or more than ~8 files → `README.md`, `ARCHITECTURE.md`, `TASKS.md`, `TESTS.md`.
 5. **Tests on or off.** Read `.agent-kit/settings.json` if present. `project.hasTests` and `project.runTests` both `true` → tests on. Otherwise tests off: no `TESTS.md`, no test tasks, no `Checks` section in `PLAN.md`; record why in README Decisions. The failure review in Phase 3 runs either way.
 
 ### Phase 2: Challenge the scope (skip for a Design Brief)
@@ -122,9 +123,9 @@ Blockers found here join the single ask. A scope blocker whose answer changes wh
 
 One pass, four lenses. A lens with nothing to report gets one line or nothing.
 
-- **Architecture:** boundaries, data flow, security. Schema changes: migration, rollback, indexes, backfill; flag table-locking migrations. Can old and new code run together during rollout? If not, plan dual-write or a flag. For each new codepath: one realistic production failure and whether the plan covers it.
+- **Architecture:** boundaries, data flow, security. Schema changes: migration, rollback, indexes, backfill; flag table-locking migrations. Can old and new code run together during rollout? If not, plan dual-write or a flag. For each new codepath: one realistic production failure and whether the plan covers it. Today's code already handles it → leave it out of the plan.
 - **Code quality:** duplication (flag it hard) — including one decision computed in two places, or a parallel path the plan leaves unchanged. Over- and under-engineering. Re-run the ladder on every helper this plan introduces, and check every new rule against "Rules live where they're true" and "Treat siblings alike". Name the most likely next change in this area: how many places would it touch?
-- **Tests:** turn each AC into a statement that can be proven wrong: `Given [precondition], [subject] MUST [observable outcome]`. Map the failures onto them. A failure with no handling **and** no signal (no log, no error, no user-facing message) is critical — it gets a task.
+- **Tests:** each AC must be provable wrong. Too vague → sharpen it in What Must Be True: `Given [precondition], [subject] MUST [observable outcome]`. Clear already → use the AC as is. A failure with no handling **and** no signal (no log, no error, no user-facing message) is critical — it gets a task.
 - **Performance:** N+1 queries, memory, expensive paths.
 
 Anything blocking → add to the single ask, wait for the answer, then write.
@@ -146,6 +147,8 @@ kit_save_handoff({
 - **Slug:** if `$ARGUMENTS` contains `.agent-kit/handoffs/<slug>/...`, use `<slug>` exactly. Otherwise derive it once from the feature or ticket name. Same slug in every call. Two saves return different folder paths → halt and say so.
 - **One home per fact.** Each section lives in exactly one file; others point to it. Every referenced ID (AC, BC, F, task) must exist in the file that owns it.
 - **Contracts, not code.** Interfaces, invariants, error triggers, ownership. Exception: when the whole change is one line, show the line.
+- **Name only what other files see:** exports, endpoints, schemas, events. Never prescribe private helpers or how to split a function — the implementer follows the file's own style.
+- **One task = one behavior**, not one function.
 - **Don't dump artifacts in chat.** Chat gets status, tree, and menu.
 - **Halt instead of truncating.** A file won't fit faithfully → `STATUS: BLOCKED — <details>`.
 
@@ -197,6 +200,7 @@ Before Phase 5:
 | :--- | :--- |
 | New util that already exists three files over | Run the ladder. Rung 2 is the one that gets skipped. |
 | Extracting a helper or interface with one caller | Inline it. Extract on the second caller. |
+| A task per private function, with its signature | One task per behavior. The implementer decides the split. |
 | Four files for a two-file change | Size it in Phase 1. S gets `README.md` + `PLAN.md`. |
 | README reads like a spec (paths, IDs, tables) | Move it to the agent files; README is the one-screen story. |
 | Stopping to ask about a call you could default | Record the default in Decisions and keep going. |

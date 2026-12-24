@@ -103,12 +103,13 @@ Example:
 > For the implementer: contracts, reuse, tasks, and checks. Goal, ACs, decisions, what's not included, risks: `README.md`.
 
 ## What Must Be True
+<!-- optional: only what the ACs leave open; never restate an AC, or list what already holds today -->
 | ID | Must hold | Covers |
 | :--- | :--- | :--- |
 | BC1 | Given <precondition>, <subject> MUST <observable outcome> | AC1 |
 
 ## Failure Cases
-<!-- optional: omit when nothing can realistically fail -->
+<!-- optional: only cases that change what gets built -->
 | # | What goes wrong | What the system does | Handled by |
 | :--- | :--- | :--- | :--- |
 | F1 | <failure> | <response> | Task 2 |
@@ -120,15 +121,14 @@ Example:
 
 ## Component Manifest
 
-Built from the paths in Tasks. No search, no CREATE.
+<!-- optional: only files to create or delete; files to modify are named in Tasks --> No search, no CREATE.
 
 | Action | Path | Purpose | Reuse check |
 | :--- | :--- | :--- | :--- |
-| MODIFY | `path/to/file.ts` | <one line> | — |
 | CREATE | `path/to/new.ts` | <one line> | searched `<terms>` → no match |
 
 ## Tasks
-- [ ] [P] **Task 1:** In `<file_path>`, <change> per BC1.
+- [ ] [P] **Task 1:** In `<file_path>`, <change> per AC1.
   - _Contract:_ <inputs and outputs — or the one line, when that is the whole change>
   - _Error:_ <exception and exact trigger>
 - [ ] [S: 1] **Task 2:** ...
@@ -137,9 +137,9 @@ AC coverage: AC1 → Task 1.
 
 ## Checks
 <!-- omit when tests are off; record why in README Decisions -->
-| Contract | Checked by |
+| AC or contract | Checked by |
 | :--- | :--- |
-| BC1 | Task 1 |
+| AC1 | Task 1 |
 ```
 
 ---
@@ -161,6 +161,7 @@ export function bar(input: X): Y;
 Only contracts that cross a boundary or that tasks reference. No interface with one implementation.
 
 ## What Must Be True
+<!-- optional: only what the ACs leave open; never restate an AC, or list what already holds today -->
 
 | ID | Must hold | Covers |
 | :--- | :--- | :--- |
@@ -168,6 +169,7 @@ Only contracts that cross a boundary or that tasks reference. No interface with 
 | BC2 | Given <precondition>, <subject> MUST NOT <outcome> | F1 |
 
 ## Failure Cases
+<!-- optional: only cases that change what gets built -->
 
 | # | What goes wrong | What the system does | Handled by |
 | :--- | :--- | :--- | :--- |
@@ -183,12 +185,11 @@ One row per rung-2 hit from the ladder.
 
 ## Component Manifest
 
-Built from the paths in `TASKS.md`. No search, no CREATE.
+<!-- optional: only files to create or delete; files to modify are named in `TASKS.md` --> No search, no CREATE.
 
 | Action | Path | Purpose | Reuse check |
 | :--- | :--- | :--- | :--- |
 | CREATE | `path/to/file.ts` | <one line> | searched `<command or terms>` → no match |
-| MODIFY | `path/to/other.ts` | <one line> | — |
 | DELETE | `path/to/dead.ts` | <one line reason> | — |
 ```
 
@@ -207,7 +208,7 @@ Built from the paths in `TASKS.md`. No search, no CREATE.
 - [ ] [P] **Task 1.1:** In `<file_path>`, <change> per `ARCHITECTURE.md > Data Contracts > <Name>`.
 
 ## Layer 2: Core Logic & Edge Cases
-- [ ] [P] **Task 2.1:** In `<file_path>`, implement `<funcName>(input: <Type>): <Return>` per BC1.
+- [ ] [P] **Task 2.1:** In `<file_path>`, <behavior change> per AC1. <!-- name a function only when it exists already or other files call it -->
   - _Contract:_ <inputs and outputs only — or the one line, when that is the whole change>
   - _Error:_ <exception type and exact trigger>
 - [ ] [S: 2.1] **Task 2.2:** ...
@@ -236,9 +237,9 @@ One runnable check per piece of non-trivial logic. Trivial one-liners need none.
 
 ## Test Mapping
 
-| Contract ID | Tested by |
+| AC or contract ID | Tested by |
 | :--- | :--- |
-| BC1 | Task 2.1 |
+| AC1 | Task 2.1 |
 | F1 | Task 2.2 |
 
 ## Gaps

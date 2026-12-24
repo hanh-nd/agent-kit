@@ -6,7 +6,7 @@
 
 ### Commands
 
-Agent Kit ships these workflows as skills. In Claude Code, invoke them as slash commands such as `/plan ...`. In Codex or Gemini, ask the agent to use Agent Kit or the named skill, for example: `Use Agent Kit plan for this change`.
+Agent Kit ships these workflows as skills. In Claude Code, invoke them as slash commands such as `/plan ...`. In Codex or Antigravity, ask the agent to use Agent Kit or the named skill, for example: `Use Agent Kit plan for this change`.
 
 | Skill / Command                 | Description                                                      |
 | ------------------------------- | ---------------------------------------------------------------- |
@@ -29,7 +29,7 @@ Agent Kit ships these workflows as skills. In Claude Code, invoke them as slash 
 | `/debate [subject]`             | Run adversarial validation of an analysis, review, or plan       |
 | `/ticket [ID]`                  | Fetch a Jira ticket and route it into the planning pipeline      |
 | `/cook <ticket> [with validation]` | Ticket to code in one run, each stage in a subagent; fast unless validation asked |
-| `/delegate <agent> <task>`      | Delegate to Gemini, Claude, or Codex CLI with optional handoff   |
+| `/delegate <agent> <task>`      | Delegate to Antigravity (`gemini`), Claude, or Codex CLI with optional handoff |
 
 ---
 
@@ -147,14 +147,13 @@ BITBUCKET_DEFAULT_WORKSPACE = your-default-workspace-slug
 
 ---
 
-### Option 3: Install as Gemini Extension (Optional)
+### Option 3: Install in Antigravity (Optional)
 
-If you want to reuse the commands with [Gemini CLI](https://geminicli.com) (for `/delegate` to Gemini), install it using:
+Antigravity CLI (`agy`) replaces Gemini CLI, and `/delegate gemini` runs it. To use these skills there too, install the `.gemini` bundle; `agy` converts it:
 
 ```bash
 git clone https://github.com/hanh-nd/agent-kit.git
-cd agent-kit/plugins/agent-kit
-gemini extension link .gemini
+agy plugin install ./agent-kit/plugins/agent-kit/.gemini
 ```
 
 ---
@@ -196,7 +195,7 @@ This workspace builds the provider plugin bundles. Agent personas are in `agents
 ## Requirements
 
 - Node.js 18+
-- Claude Code, Codex, or Gemini CLI
+- Claude Code, Codex, or Antigravity CLI
 
 ---
 

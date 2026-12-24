@@ -1,6 +1,6 @@
 ---
 name: delegate
-description: "Delegates a task to an external agent CLI (Gemini, Claude, or Codex), with optional handoff context or session resume. Use when the user asks to hand work to one of those agents."
+description: "Delegates a task to an external agent CLI (Gemini via Antigravity, Claude, or Codex), with optional handoff context or session resume. Use when the user asks to hand work to one of those agents."
 ---
 
 # 🤝 Delegate
@@ -23,7 +23,7 @@ Write for a tired teammate, not a reviewer you're impressing.
 
 Parse `$ARGUMENTS` as: `<agent> [--session <id>] <task or handoff folder path>`
 
-- **agent** — first word: `gemini`, `claude`, or `codex`
+- **agent** — first word: `gemini` (runs Antigravity CLI, `agy`), `claude`, or `codex`
 - **--session <id>** (or `--session=<id>`) — optional: session ID from a previous run to resume context and provide feedback
 - **task** — remainder: a message string (new task or feedback) OR a path to a handoff folder
 

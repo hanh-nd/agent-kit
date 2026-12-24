@@ -48,6 +48,17 @@ A helper with one caller is a line of code in the wrong place. Extract on the se
 
 If you reach rung 7 for something the contract never named, that's an `architecture_boundary` — write the record, or halt if it changes a file boundary.
 
+## Smallest diff
+
+The contract fixes the behavior and the public names: exports, routes, schemas. How the code is split inside a file is yours, even when the plan names private helpers.
+
+- **Inline by default.** A new function needs a second caller, or has to give a name to an expression that is hard to read. "It's long" and "it groups the logic" are not reasons. This beats a private helper the plan names; no EDR needed.
+- **Fit the file.** Same function size, same class or function shape, same names for the same things, same library calls (lodash where the file uses lodash). No functions inside functions.
+- **Shared functions stay generic.** The caller decides what to pass. The function doesn't know who calls it.
+- **Only cases that exist.** No guard, throw, log, config, or version for a case the contract doesn't name.
+- **Comments: none by default.** Write one only for a reason the code can't show, in one line. No ticket, AC, or spec IDs.
+- **Leave other lines alone.** Don't rename, move, reorder, or reformat what the change doesn't need. Two ways work → take the one that changes fewer lines.
+
 ## When not to cut
 
 Smallest diff never removes: validation at trust boundaries, error handling that prevents data loss, security measures, accessibility basics, anything the contract asked for.
@@ -66,7 +77,7 @@ A deliberate corner cut with a known ceiling (global lock, O(n²) scan, naive he
 | **Match the local style** | The project's existing style wins. Match the file's indentation, quotes, semicolons, export style, naming case, type strictness, error handling, and idioms exactly. Contract asks for a pattern that contradicts local convention → follow the convention, record a `code_reality_mismatch` EDR, continue. Halt only if the convention would break an AC. |
 | **No drive-by fixes** | Smells in files you're editing get logged, not fixed. Refactoring is `code-refactor`. Simplification is `code-simplify`. |
 | **One task, one edit set** | Apply each task as a coherent set of edits. Don't mix unrelated tasks in one hunk. |
-| **The contract is the spec** | Its inputs, outputs, error cases, edge cases, ACs, root cause, and recommended actions are what you build. Not your idea of better. |
+| **The contract is the spec** | Its inputs, outputs, error cases, edge cases, ACs, root cause, and recommended actions are what you build. Not your idea of better. Internal structure is not part of it — see Smallest diff. |
 
 ---
 
@@ -81,7 +92,7 @@ No contract → stop and ask for one. References to files that don't exist → s
 
 **Routing:**
 
-- **WBS plan:** execute every saved file exactly as written. The plan lists no test obligations and no test tasks → write no tests.
+- **WBS plan:** build every behavior in the saved files. The plan lists no test obligations and no test tasks → write no tests.
 - **Investigation Report:** fix the documented root cause, nothing else. No cleanup, no refactor, no speculative hardening. Status `INCONCLUSIVE` → halt. Status `PROBABLE` → implement only if the evidence names the affected files and the failure mechanism; otherwise ask first.
 
 ---
@@ -156,11 +167,11 @@ Keep going on unblocked tasks. For Investigation Reports, also check the reporte
 
 ### Phase 4 — Implement
 
-Follow layer order (when the plan has layers) and `[S: id]` dependencies. Each task meets the contract's stated inputs, outputs, error cases, behavior statements, and edge cases word-for-word.
+Follow layer order (when the plan has layers) and `[S: id]` dependencies. Each task meets the contract's stated inputs, outputs, error cases, behavior statements, and edge cases exactly.
 
 A rule for one case (a channel, partner, customer) goes with the caller that needs it, or as data the shared code reads — not inside a function other callers share. A rule that needs a new import from a more specific module, or a cycle, is in the wrong module. Contract puts it there anyway → follow the contract and record an `architecture_boundary` EDR with `Needs review: yes`.
 
-**Investigation Report:** the smallest change that fixes the documented root cause. Target the mechanism, not the visible symptom. Stay in the affected files — if you can't, stop. Use the reproduction baseline as your Phase 6 target. A different root cause appearing mid-fix routes back to `investigate`.
+**Investigation Report:** the smallest change that fixes the documented root cause. Target the mechanism, not the visible symptom. Stay in the affected files — if you can't, stop. Use the reproduction baseline as your Phase 6 target. The contract asks for a regression test → write it before the fix and see it fail first. A different root cause appearing mid-fix routes back to `investigate`.
 
 Smells, dead code, or design problems outside the lines you're editing: log under "Out-of-Scope Observations". Don't fix.
 
@@ -182,13 +193,19 @@ For each failure:
 2. It fails on the baseline too → record as pre-existing, don't fix.
 3. Halt and surface when the same failure survives 2–3 attempts, or a fix breaks something outside the contract's files.
 
+**UI changes** (anything a user sees or clicks): check them in the browser too.
+
+- Use the browser tool this session has (chrome-devtools MCP, Claude in Chrome), in a new tab, on the local app only.
+- Do the changed action, look at the screen, check the console for new errors. Fix what your change broke.
+- No browser tool, or the app isn't running, or it needs a login → don't work around it. Report `UI: not checked — <reason>`.
+
 ### Phase 7 — Self-audit
 
 Before reporting:
 
 - Every task is done, blocked by a logged gap, or deferred per the plan.
 - Every modified file is one the contract named.
-- Every helper you added has two or more callers, or is inlined.
+- Read `git diff`. Every hunk serves a task, and every new function, comment, guard, and log passes Smallest diff. Remove the rest.
 - Lint and tests ran; every failure is fixed or recorded.
 - Every AC maps to a test or manual check (WBS plans).
 - Every new file the contract didn't name has an EDR.
@@ -237,6 +254,7 @@ kit_save_handoff({
 - Added: `path/to/file.test.ts` — <N cases covering …>
 - Lint: `<pass | N issues, listed>`
 - Tests: `<pass | N failing, listed>`
+- UI: `<what you opened and saw | not checked — reason>` (UI changes only)
 
 ### Logic Gaps (if any)
 

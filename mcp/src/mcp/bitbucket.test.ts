@@ -5,6 +5,7 @@ import {
   handleCreateBitbucketPr,
   handleFindBitbucketReviewers,
   handleGetBitbucketPrComments,
+  handleUpdateBitbucketPr,
   matchReviewers,
   normalizeName,
   resolveBitbucketPr,
@@ -278,6 +279,78 @@ describe('handleCreateBitbucketPr', () => {
     const text = (await handleCreateBitbucketPr({ repository: 'acme/web-app', title: 'T', sourceBranch: 'f' }))
       .content[0].text;
     assert.match(text, /API error 400: There are no changes to be pulled/);
+  });
+});
+
+describe('handleUpdateBitbucketPr', () => {
+  const pr = {
+    id: 42,
+    title: 'Old title',
+    description: 'Old body',
+    state: 'OPEN',
+    author: { display_name: 'Ann', nickname: 'ann' },
+    source: { branch: { name: 'feature/login' } },
+    destination: { branch: { name: 'develop' } },
+    reviewers: [{ uuid: member(0).uuid, display_name: member(0).displayName }],
+    draft: true,
+    close_source_branch: true,
+  };
+
+  test('U1: PUTs the new title and sends everything else back unchanged', async () => {
+    const calls = stubFetch([{ status: 200, body: pr }]);
+    const text = (await handleUpdateBitbucketPr({ input: PR_URL, title: ' New title ' })).content[0].text;
+
+    assert.deepEqual(
+      calls.map((c) => [c.method, c.url]),
+      [
+        ['GET', `${API}/repositories/acme/web-app/pullrequests/42`],
+        ['PUT', `${API}/repositories/acme/web-app/pullrequests/42`],
+      ],
+    );
+    assert.deepEqual(calls[1].body, {
+      title: 'New title',
+      description: 'Old body',
+      reviewers: [{ uuid: member(0).uuid }],
+      draft: true,
+      close_source_branch: true,
+    });
+    assert.match(text, /Updated title of PR #42: New title/);
+  });
+
+  test('U2: an empty description clears it and keeps the title', async () => {
+    const calls = stubFetch([{ status: 200, body: pr }]);
+    await handleUpdateBitbucketPr({ input: PR_URL, description: '' });
+    const body = calls[1].body as { title: string; description: string };
+    assert.equal(body.title, 'Old title');
+    assert.equal(body.description, '');
+  });
+
+  test('U3: nothing to change or a blank title makes no request', async () => {
+    const calls = stubFetch([{ status: 200, body: pr }]);
+    assert.match((await handleUpdateBitbucketPr({ input: PR_URL })).content[0].text, /Nothing to update/);
+    assert.match((await handleUpdateBitbucketPr({ input: PR_URL, title: ' ' })).content[0].text, /cannot be empty/);
+    assert.equal(calls.length, 0);
+  });
+
+  test('U4: a PR that is not open, or has no reviewer list, is never written', async () => {
+    for (const body of [
+      { ...pr, state: 'MERGED' },
+      { ...pr, reviewers: undefined },
+    ]) {
+      const calls = stubFetch([{ status: 200, body }]);
+      await handleUpdateBitbucketPr({ input: PR_URL, title: 'T' });
+      assert.equal(calls.length, 1);
+      mock.restoreAll();
+    }
+  });
+
+  test('U5: a 403 on the write names the scopes', async () => {
+    stubFetch([
+      { status: 200, body: pr },
+      { status: 403, body: {} },
+    ]);
+    const text = (await handleUpdateBitbucketPr({ input: PR_URL, title: 'T' })).content[0].text;
+    assert.match(text, /write:pullrequest:bitbucket/);
   });
 });
 
